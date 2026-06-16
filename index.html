@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Bóveda 💌</title>
+    <style>
+        body { 
+            background: #121212; color: #ffffff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; overflow: hidden;
+        }
+        
+        /* PANTALLAS Y MENÚ */
+        #welcomeScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #121212; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.5s ease; }
+        #welcomeScreen h2 { color: #00d2ff; text-shadow: 0 0 20px rgba(0, 210, 255, 0.6); font-size: 28px; margin-bottom: 30px; text-align: center; }
+        .neon-btn { background: transparent; border: 2px solid #ff007f; color: #ff007f; padding: 15px 30px; font-size: 18px; border-radius: 30px; cursor: pointer; box-shadow: 0 0 15px rgba(255, 0, 127, 0.3); transition: 0.3s; font-weight: bold; width: 100%; max-width: 300px; margin-bottom: 15px; text-align: center; display: block; }
+        .neon-btn:hover { background: #ff007f; color: #fff; box-shadow: 0 0 25px rgba(255, 0, 127, 0.6); }
+
+        #menuScreen { display: none; flex-direction: column; align-items: center; width: 100%; animation: fadeIn 0.5s ease; }
+        #menuScreen h1 { color: #ff007f; text-shadow: 0 0 15px rgba(255, 0, 127, 0.5); margin-bottom: 30px; text-align: center; }
+
+        /* PANTALLA DEL CHAT Y JUEGOS */
+        #chatScreen, #juegosScreen { display: none; width: 100%; max-width: 440px; flex-direction: column; align-items: center; animation: fadeIn 0.5s ease; position: relative; }
+        .header-chat { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 15px; }
+        .back-btn { background: transparent; border: 1px solid #00d2ff; color: #00d2ff; padding: 8px 15px; border-radius: 20px; cursor: pointer; transition: 0.3s; }
+        .back-btn:hover { background: #00d2ff; color: #000; }
+        
+        .chat-container { width: 100%; background: #1e1e1e; border-radius: 20px; padding: 20px; box-shadow: 0 0 30px rgba(0, 210, 255, 0.1); height: 450px; overflow-y: auto; display: flex; flex-direction: column; gap: 15px; box-sizing: border-box; scroll-behavior: smooth; }
+        .message { padding: 12px 18px; border-radius: 20px; width: fit-content; max-width: 80%; word-wrap: break-word; font-size: 15px; line-height: 1.4; animation: fadeIn 0.3s ease-in; display: flex; flex-direction: column; }
+        .message.me { background: #00d2ff; color: #000; align-self: flex-end; border-bottom-right-radius: 5px; box-shadow: 0 0 10px rgba(0, 210, 255, 0.4); }
+        .message.other { background: #333333; color: #ffffff; align-self: flex-start; border-bottom-left-radius: 5px; }
+        
+        /* ESTILOS MULTIMEDIA */
+        .message img { max-width: 100%; border-radius: 10px; cursor: pointer; margin-top: 5px; }
+        .message audio { max-width: 230px; outline: none; margin-top: 5px; height: 35px; }
+
+        /* ZONA DE INPUT Y EMOJIS */
+        .input-area { display: flex; width: 100%; margin-top: 15px; gap: 6px; align-items: center; position: relative; }
+        .action-btn { background: #2a2a2a; border: none; color: white; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; justify-content: center; align-items: center; transition: 0.3s; flex-shrink: 0; }
+        .action-btn:hover { background: #444; }
+        .recording { background: #ff004c !important; animation: pulse 1s infinite; }
+        
+        input[type="text"] { flex: 1; padding: 12px 15px; border-radius: 25px; border: none; outline: none; background: #2a2a2a; color: #fff; font-size: 15px; min-width: 0; }
+        button.send-btn { background: #ff007f; border: none; color: white; padding: 12px 18px; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 15px; box-shadow: 0 0 15px rgba(255, 0, 127, 0.5); transition: 0.3s; flex-shrink: 0; }
+        button.send-btn:hover { background: #e60073; transform: scale(1.05); }
+
+        /* PANEL FLOTANTE DE EMOJIS */
+        .emoji-picker {
+            display: none; position: absolute; bottom: 60px; left: 0; background: #1e1e1e; border: 1px solid #333; border-radius: 15px; padding: 15px; width: 250px; box-shadow: 0 0 20px rgba(0, 210, 255, 0.2); z-index: 100; flex-wrap: wrap; gap: 12px; justify-content: center;
+        }
+        .emoji { cursor: pointer; font-size: 24px; transition: 0.2s; user-select: none; }
+        .emoji:hover { transform: scale(1.2); }
+
+        /* MODAL */
+        #constructionModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px); z-index: 10000; justify-content: center; align-items: center; animation: fadeIn 0.3s ease; }
+        .modal-content { background: #1e1e1e; padding: 40px 30px; border-radius: 20px; text-align: center; position: relative; max-width: 300px; box-shadow: 0 0 30px rgba(0, 210, 255, 0.2); border: 1px solid #333; }
+        .modal-content p { color: #00d2ff; font-size: 18px; line-height: 1.5; margin: 0; }
+        .close-btn { position: absolute; top: -15px; right: -15px; background: #121212; color: #ff007f; border: 2px solid #ff007f; width: 35px; height: 35px; border-radius: 50%; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 10px rgba(255, 0, 127, 0.5); transition: 0.3s; }
+        .close-btn:hover { background: #ff007f; color: #fff; transform: scale(1.1); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 0, 76, 0.7); } 70% { box-shadow: 0 0 0 10px rgba(255, 0, 76, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 0, 76, 0); } }
+        ::-webkit-scrollbar { width: 6px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: #444; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div id="welcomeScreen">
+        <h2>🔒 Bóveda de Amor Secreta</h2>
+        <button id="welcomeBtn" class="neon-btn">Entrar a nuestra bóveda 💖</button>
+    </div>
+
+    <div id="menuScreen">
+        <h1>Nuestra Bóveda 💌</h1>
+        <button class="neon-btn" onclick="abrirChat()">💬 Chat de Pareja</button>
+        <button class="neon-btn" style="border-color: #00d2ff; color: #00d2ff;" onclick="abrirJuegos()">🎮 Juegos</button>
+        <button class="neon-btn" style="border-color: #ffaa00; color: #ffaa00;" onclick="abrirModal()">✨ Momentos Especiales</button>
+        <button class="neon-btn" style="border-color: #aa00ff; color: #aa00ff;" onclick="abrirModal()">📰 Noticia Importante</button>
+        <button class="neon-btn" style="border-color: #ff004c; color: #ff004c;" onclick="abrirModal()">💌 Cartas a mi esposa</button>
+    </div>
+
+    <!-- SECCIÓN DE JUEGOS -->
+    <div id="juegosScreen">
+        <div class="header-chat">
+            <button class="back-btn" onclick="volverMenuJuegos()">⬅ Volver</button>
+            <h2 style="color:#00d2ff; margin:0; font-size: 20px;">Nuestros Juegos 🎮</h2>
+            <div style="width: 60px;"></div>
+        </div>
+
+        <div class="chat-container" style="justify-content: center; align-items: center; text-align: center;">
+            <button class="neon-btn" style="border-color: #00d2ff; color: #00d2ff; margin: 0 auto;" onclick="window.open('https://carlosbalseca.github.io/juegocumplea-osKaren/', '_blank')">🃏 Pares de pareja</button>
+            
+            <p style="color: #cccccc; margin-top: 30px; font-size: 15px; line-height: 1.5; padding: 0 15px;">
+                Hay mas juegos que se están cargando, muy pronto te daremos más información. 🚧
+            </p>
+        </div>
+    </div>
+
+    <div id="chatScreen">
+        <div class="header-chat">
+            <button class="back-btn" onclick="volverMenu()">⬅ Volver</button>
+            <h2 style="color:#ff007f; margin:0; font-size: 20px;">Nuestro Chat</h2>
+            <div style="width: 60px;"></div>
+        </div>
+
+        <div class="chat-container" id="chatBox"></div>
+        
+        <div class="input-area">
+            <!-- Botones de acción -->
+            <button id="emojiBtn" class="action-btn" title="Emojis">😀</button>
+            
+            <button id="imgBtn" class="action-btn" title="Enviar Foto">📷</button>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+            
+            <button id="micBtn" class="action-btn" title="Grabar Audio">🎤</button>
+            
+            <input type="text" id="msgInput" placeholder="Mensaje..." autocomplete="off">
+            <button id="sendBtn" class="send-btn">Enviar</button>
+
+            <!-- Panel de Emojis -->
+            <div id="emojiPicker" class="emoji-picker">
+                <span class="emoji">❤️</span><span class="emoji">😂</span><span class="emoji">🥰</span>
+                <span class="emoji">🔥</span><span class="emoji">🥺</span><span class="emoji">✨</span>
+                <span class="emoji">😍</span><span class="emoji">💖</span><span class="emoji">😘</span>
+                <span class="emoji">👀</span><span class="emoji">🙌</span><span class="emoji">😊</span>
+                <span class="emoji">💋</span><span class="emoji">💕</span><span class="emoji">🙈</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="constructionModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="cerrarModal()">✕</button>
+            <p>🚧 Estamos trabajando, próximamente tendrás nuevas mejoras. 🚧</p>
+        </div>
+    </div>
+
+    <!-- AUDIO LOCAL ORIGINAL RESTAURADO -->
+    <audio id="notifSound" src="notificacion.mp3" preload="auto"></audio>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref as dbRef, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAkyKCZcnkY-YnvB1g4yHvc3QLY-QkeZlc",
+            authDomain: "buzonamor-18e93.firebaseapp.com",
+            databaseURL: "https://buzonamor-18e93-default-rtdb.firebaseio.com",
+            projectId: "buzonamor-18e93",
+            messagingSenderId: "676950770096",
+            appId: "1:676950770096:web:78fe0f540289cd21766235"
+        };
+
+        const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/dxks5h3uo/auto/upload"; 
+        const UPLOAD_PRESET = "buzon_preset"; 
+        // ==========================================
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const mensajesRef = dbRef(db, 'mensajes');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const currentUser = urlParams.get('user') || 'anonimo';
+
+        const chatBox = document.getElementById('chatBox');
+        const msgInput = document.getElementById('msgInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const notifSound = document.getElementById('notifSound');
+        const fileInput = document.getElementById('fileInput');
+        const imgBtn = document.getElementById('imgBtn');
+        const micBtn = document.getElementById('micBtn');
+        const emojiBtn = document.getElementById('emojiBtn');
+        const emojiPicker = document.getElementById('emojiPicker');
+        
+        // INTERFAZ DE NAVEGACIÓN
+        window.abrirChat = () => { document.getElementById('menuScreen').style.display = 'none'; document.getElementById('chatScreen').style.display = 'flex'; chatBox.scrollTop = chatBox.scrollHeight; };
+        window.volverMenu = () => { document.getElementById('chatScreen').style.display = 'none'; document.getElementById('menuScreen').style.display = 'flex'; };
+        
+        window.abrirJuegos = () => { document.getElementById('menuScreen').style.display = 'none'; document.getElementById('juegosScreen').style.display = 'flex'; };
+        window.volverMenuJuegos = () => { document.getElementById('juegosScreen').style.display = 'none'; document.getElementById('menuScreen').style.display = 'flex'; };
+
+        window.abrirModal = () => { document.getElementById('constructionModal').style.display = 'flex'; };
+        window.cerrarModal = () => { document.getElementById('constructionModal').style.display = 'none'; };
+
+        // LÓGICA DE EMOJIS
+        emojiBtn.addEventListener('click', () => {
+            emojiPicker.style.display = emojiPicker.style.display === 'flex' ? 'none' : 'flex';
+        });
+
+        document.querySelectorAll('.emoji').forEach(emoji => {
+            emoji.addEventListener('click', () => {
+                msgInput.value += emoji.innerText;
+                emojiPicker.style.display = 'none';
+                msgInput.focus();
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!emojiBtn.contains(e.target) && !emojiPicker.contains(e.target)) {
+                emojiPicker.style.display = 'none';
+            }
+        });
+
+        // DESBLOQUEAR AUDIO AL ENTRAR
+        document.getElementById('welcomeBtn').addEventListener('click', () => {
+            notifSound.play().then(() => { notifSound.pause(); notifSound.currentTime = 0; }).catch(e => console.log(e));
+            if (Notification.permission !== "granted" && Notification.permission !== "denied") Notification.requestPermission();
+            
+            document.getElementById('welcomeScreen').style.opacity = '0';
+            setTimeout(() => { document.getElementById('welcomeScreen').style.display = 'none'; document.getElementById('menuScreen').style.display = 'flex'; }, 500);
+        });
+
+        // ==========================================
+        // LÓGICA DE CLOUDINARY (FOTOS Y AUDIO)
+        // ==========================================
+        async function subirACloudinary(archivo) {
+            msgInput.placeholder = "Subiendo...";
+            msgInput.disabled = true;
+            
+            const formData = new FormData();
+            formData.append('file', archivo);
+            formData.append('upload_preset', UPLOAD_PRESET);
+
+            try {
+                const response = await fetch(CLOUDINARY_URL, { method: 'POST', body: formData });
+                const data = await response.json();
+                msgInput.placeholder = "Mensaje...";
+                msgInput.disabled = false;
+                return data.secure_url;
+            } catch (error) {
+                console.error("Error al subir:", error);
+                msgInput.placeholder = "Error ❌";
+                setTimeout(() => { msgInput.placeholder = "Mensaje..."; msgInput.disabled = false; }, 2000);
+                return null;
+            }
+        }
+
+        imgBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const urlSegura = await subirACloudinary(file);
+            if(urlSegura) push(mensajesRef, { text: urlSegura, type: 'imagen', sender: currentUser, timestamp: Date.now() });
+            fileInput.value = ''; 
+        });
+
+        let mediaRecorder;
+        let audioChunks = [];
+        let isRecording = false;
+
+        micBtn.addEventListener('click', async () => {
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    mediaRecorder.start();
+                    isRecording = true;
+                    micBtn.classList.add('recording'); 
+                    
+                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                    
+                    mediaRecorder.onstop = async () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/mp3' });
+                        audioChunks = [];
+                        const urlSegura = await subirACloudinary(audioBlob);
+                        if(urlSegura) push(mensajesRef, { text: urlSegura, type: 'audio', sender: currentUser, timestamp: Date.now() });
+                    };
+                } catch(e) {
+                    alert("Acepta los permisos de micrófono para enviar audios 🎤");
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                micBtn.classList.remove('recording'); 
+            }
+        });
+
+        // ==========================================
+        // LÓGICA DE CHAT DE TEXTO Y NOTIFICACIONES
+        // ==========================================
+        let estaCargandoHistorial = true;
+        setTimeout(() => { estaCargandoHistorial = false; }, 2000);
+
+        function enviarMensaje() {
+            const texto = msgInput.value.trim();
+            if (!texto) return;
+            push(mensajesRef, { text: texto, type: 'texto', sender: currentUser, timestamp: Date.now() });
+            msgInput.value = '';
+            emojiPicker.style.display = 'none'; 
+        }
+
+        onChildAdded(mensajesRef, (snapshot) => {
+            const data = snapshot.val();
+            const div = document.createElement('div');
+            const esMio = data.sender === currentUser;
+            div.className = `message ${esMio ? 'me' : 'other'}`;
+            
+            const tipoMensaje = data.type || 'texto';
+            
+            if (tipoMensaje === 'imagen') {
+                div.innerHTML = `<img src="${data.text}" onclick="window.open('${data.text}', '_blank')" alt="Foto">`;
+            } else if (tipoMensaje === 'audio') {
+                div.innerHTML = `<audio controls src="${data.text}"></audio>`;
+            } else {
+                div.innerText = data.text;
+            }
+            
+            chatBox.appendChild(div);
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            if (!estaCargandoHistorial && !esMio) {
+                // AHORA BUSCARÁ TU ARCHIVO LOCAL notificacion.mp3
+                notifSound.play().catch(e => console.log("Audio bloqueado por el navegador", e));
+                
+                if (document.hidden && Notification.permission === "granted") {
+                    let cuerpoNotif = data.text;
+                    if (tipoMensaje === 'imagen') cuerpoNotif = '📷 Te ha enviado una foto';
+                    if (tipoMensaje === 'audio') cuerpoNotif = '🎤 Te ha enviado un audio';
+
+                    const notification = new Notification(`💌 Nuevo mensaje de ${data.sender === 'carlos' ? 'Carlos' : 'Tu Amor'}`, {
+                        body: cuerpoNotif,
+                        icon: 'https://cdn-icons-png.flaticon.com/512/3159/3159310.png'
+                    });
+                    notification.onclick = function() { window.focus(); window.abrirChat(); notification.close(); };
+                }
+            }
+        });
+
+        sendBtn.addEventListener('click', enviarMensaje);
+        msgInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') enviarMensaje(); });
+    </script>
+</body>
+</html>
